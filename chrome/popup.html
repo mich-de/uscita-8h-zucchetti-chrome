@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Uscita 8h</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="badge">⚡</div>
+    <div>
+      <h1>Uscita 8h</h1>
+      <p id="today">—</p>
+    </div>
+    <span id="status" class="pill">—</span>
+  </header>
+
+  <section class="hero">
+    <p class="label">Esci alle</p>
+    <div id="exit" class="exit">--:--</div>
+    <p id="countdown" class="countdown">Inserisci l'entrata per iniziare</p>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="stats">
+      <div><span>Lavorate</span><strong id="worked">0h00</strong></div>
+      <div><span>Mancano</span><strong id="missing">8h00</strong></div>
+      <div><span>Pausa</span><strong id="break">0h00</strong></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <label>Entrata
+      <span class="field"><input id="in1" type="time"><button data-now="in1" title="Ora">Ora</button></span>
+    </label>
+    <label>Uscita pausa
+      <span class="field"><input id="out1" type="time"><button data-now="out1" title="Ora">Ora</button></span>
+    </label>
+    <label>Rientro
+      <span class="field"><input id="in2" type="time"><button data-now="in2" title="Ora">Ora</button></span>
+    </label>
+    <label>Obiettivo
+      <span class="field"><input id="target" type="time" value="08:00"></span>
+    </label>
+  </section>
+
+  <label class="check"><input id="notify" type="checkbox" checked> Notifiche 15 min prima e all'uscita</label>
+
+  <label class="saas">Portale Zucchetti della tua azienda
+    <input id="saas" type="url" placeholder="https://saas.hrzucchetti.it/tuaazienda" spellcheck="false">
+  </label>
+
+  <div class="actions">
+    <button id="sync" class="primary">⟳ Aggiorna da Zucchetti</button>
+    <button id="reset" class="ghost">Azzera oggi</button>
+  </div>
+  <p id="warn" class="warn"></p>
+  <p id="syncmsg" class="note"></p>
+  <button id="update" class="ghost wide">Controlla aggiornamenti</button>
+
+  <p class="note">Solo calcolo locale: non timbra e non contiene password. Fa fede il totale sul cartellino Zucchetti.</p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
