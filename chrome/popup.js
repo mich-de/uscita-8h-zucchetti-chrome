@@ -60,6 +60,9 @@ function compute(){
   if(in1!==null && in1<firstFrom) extra+='Primo ingresso prima delle 08:30 (finestra 08:30–09:30). ';
   if(in1!==null && in1>firstBy) extra+='⚠ Primo ingresso oltre le 09:30 (finestra 08:30–09:30). ';
   if(in1===null && now>=firstFrom && now<firstBy) extra+='Finestra primo ingresso aperta: entra entro le 09:30. ';
+  if(out1!==null && out1<750) extra+='Uscita pausa prima delle 12:30. ';
+  if(in2!==null && out1!==null && in2-out1<30) extra+='⚠ Pausa sotto i 30 minuti minimi. ';
+  if(n===2 && now-out1<30) extra+='Pausa minima 30 minuti: rientro non prima delle '+clock(out1+30)+'. ';
   if(exit!==null && exit>exitBy && n%2===1) extra+='⚠ Uscita calcolata '+clock(exit)+' oltre il massimo 19:30: uscendo alle 19:30 mancano '+Math.round(exit-exitBy)+' minuti alle 8 ore. ';
   if(extra) warn=(warn?warn+' ':'')+extra.trim();
   const w=$('warn'); w.textContent=warn; w.style.display=warn?'block':'none';
@@ -157,3 +160,20 @@ $('update').addEventListener('click', async () => {
     if (newer && j.html_url) chrome.tabs.create({url:j.html_url});
   } catch(e) { $('syncmsg').textContent='Controllo aggiornamenti non riuscito.'; }
 });
+
+function simulate(){
+  const out=$('simout'); const d=toMin($('desired').value);
+  const in1=toMin($('in1').value);
+  if(in1===null||d===null){ out.textContent='Inserisci entrata e ora di uscita desiderata.'; return; }
+  const target=480, pause=d-in1-target;
+  if(pause<30){ out.textContent='Troppo presto: con pausa minima 30 min esci alle '+clock(in1+target+30)+'.'; return; }
+  if(d>1170){ out.textContent='Oltre uscita massima 19:30.'; return; }
+  const latestReturn=Math.min(900,d-1), latestOut=latestReturn-pause;
+  const earliestOut=Math.max(750,latestOut);
+  if(latestOut<750){ out.textContent='Non torna: pausa '+pause+' min con rientro entro le 15:00 richiede uscita pausa prima delle 12:30.'; return; }
+  out.textContent='Pausa necessaria '+pause+' min: uscita pausa tra '+clock(earliestOut)+' e '+clock(latestOut)+
+    ', rientro '+pause+' min dopo. Esempio: esci '+clock(latestOut)+', rientri '+clock(latestReturn)+
+    ' · oppure esci '+clock(earliestOut)+', rientri '+clock(earliestOut+pause)+'.';
+}
+$('desired').addEventListener('input', simulate);
+setInterval(simulate, 5000); simulate();

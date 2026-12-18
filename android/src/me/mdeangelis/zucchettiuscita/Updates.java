@@ -10,7 +10,7 @@ import java.net.URL;
 
 /** Controllo aggiornamenti sulle release GitHub pubbliche del progetto. */
 public final class Updates {
-    static final String CURRENT = "2.2.0";
+    static final String CURRENT = "2.4.0";
     static final String API =
         "https://api.github.com/repos/mich-de/uscita-8h-zucchetti-chrome/releases/latest";
     static final String RELEASES =

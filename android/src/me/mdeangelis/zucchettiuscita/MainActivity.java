@@ -221,6 +221,14 @@ public class MainActivity extends Activity {
                     + Calc.fmtTime(firstBy) + "). ";
         if (punches.isEmpty() && now >= firstFrom && now < firstBy)
             extra += "Finestra primo ingresso aperta: entra entro le " + Calc.fmtTime(firstBy) + ". ";
+        if (punches.size() >= 2 && punches.get(1) < 12 * 60 + 30)
+            extra += "Uscita pausa alle " + Calc.fmtTime(punches.get(1)) + ", prima delle 12:30. ";
+        if (punches.size() >= 3 && punches.get(2) - punches.get(1) < 30)
+            extra += "⚠ Pausa di " + (punches.get(2) - punches.get(1))
+                    + " minuti: minimo 30 minuti. ";
+        if (punches.size() == 2 && now - punches.get(1) < 30)
+            extra += "Pausa minima 30 minuti: rientro non prima delle "
+                    + Calc.fmtTime(punches.get(1) + 30) + ". ";
         if (r.inService && r.exitMinute > exitBy) {
             int shortfall = r.exitMinute - exitBy;
             extra += "⚠ Uscita calcolata " + Calc.fmtTime(r.exitMinute) + ", oltre il massimo delle "
@@ -235,6 +243,59 @@ public class MainActivity extends Activity {
             warnCard.setPadding(dp(18), dp(16), dp(18), dp(16));
             warnCard.addView(text(warn, 17, Color.parseColor("#92400E"), true));
             root.addView(warnCard, lp(16));
+        }
+
+        // Simulatore: uscita desiderata -> come fare pausa e rientro per le 8 ore
+        if (!punches.isEmpty()) {
+            int entry = punches.get(0);
+            int desired = Store.desiredExit(this);
+            int pauseNeeded = desired - entry - target;
+            LinearLayout sim = new LinearLayout(this);
+            sim.setOrientation(LinearLayout.VERTICAL);
+            sim.setBackground(bg(Color.WHITE, 16));
+            sim.setPadding(dp(18), dp(16), dp(18), dp(16));
+            sim.addView(text("Simulatore pausa", 20, INK, true));
+            sim.addView(text("Entrata " + Calc.fmtTime(entry) + " · vuoi uscire alle "
+                    + Calc.fmtTime(desired), 16, MUTED, false));
+            String simText;
+            if (pauseNeeded < 30) {
+                simText = "Troppo presto: con pausa minima di 30 minuti l'uscita più vicina è le "
+                        + Calc.fmtTime(entry + target + 30) + ".";
+            } else if (desired > Store.exitBy(this)) {
+                simText = "Oltre l'uscita massima delle " + Calc.fmtTime(Store.exitBy(this))
+                        + ": scegli un orario entro quell'ora.";
+            } else {
+                int latestReturn = Math.min(Store.secondEntryBy(this), desired - 1);
+                int latestBreakOut = latestReturn - pauseNeeded;
+                int earliestBreakOut = Math.max(12 * 60 + 30, latestBreakOut);
+                if (latestBreakOut < 12 * 60 + 30) {
+                    simText = "Non torna: pausa di " + pauseNeeded + " minuti con rientro entro le "
+                            + Calc.fmtTime(Store.secondEntryBy(this))
+                            + " richiederebbe uscita pausa prima delle 12:30.";
+                } else {
+                    simText = "Pausa necessaria: " + pauseNeeded + " minuti.\n"
+                            + "Uscita pausa tra le " + Calc.fmtTime(earliestBreakOut)
+                            + " e le " + Calc.fmtTime(latestBreakOut)
+                            + ", rientro " + pauseNeeded + " minuti dopo (entro le "
+                            + Calc.fmtTime(latestReturn) + ").\n"
+                            + "Esempio: esci alle " + Calc.fmtTime(latestBreakOut)
+                            + ", rientri alle " + Calc.fmtTime(latestReturn)
+                            + " · oppure esci alle " + Calc.fmtTime(earliestBreakOut)
+                            + ", rientri alle " + Calc.fmtTime(earliestBreakOut + pauseNeeded) + ".";
+                }
+            }
+            TextView simTv = text(simText, 16, INK, false);
+            simTv.setPadding(0, dp(8), 0, dp(4));
+            sim.addView(simTv);
+            Button simBtn = new Button(this);
+            simBtn.setText("Cambia ora di uscita desiderata"); simBtn.setAllCaps(false);
+            simBtn.setTextColor(TEAL); simBtn.setTextSize(16); simBtn.setMinHeight(dp(56));
+            simBtn.setBackgroundColor(Color.TRANSPARENT);
+            simBtn.setOnClickListener(v -> pickTime(Store.desiredExit(this), m -> {
+                Store.setDesiredExit(this, m); render();
+            }));
+            sim.addView(simBtn);
+            root.addView(sim, lp(16));
         }
 
         // Timbrature di oggi

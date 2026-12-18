@@ -75,4 +75,7 @@ public final class Store {
     public static void setFirstEntryBy(Context c, int m) { p(c).edit().putInt("firstEntryBy", m).apply(); }
     public static int exitBy(Context c) { return p(c).getInt("exitBy", 19 * 60 + 30); }
     public static void setExitBy(Context c, int m) { p(c).edit().putInt("exitBy", m).apply(); }
+    /** Ora di uscita desiderata per il simulatore pausa. Default 18:00. */
+    public static int desiredExit(Context c) { return p(c).getInt("desiredExit", 18 * 60); }
+    public static void setDesiredExit(Context c, int m) { p(c).edit().putInt("desiredExit", m).apply(); }
 }
